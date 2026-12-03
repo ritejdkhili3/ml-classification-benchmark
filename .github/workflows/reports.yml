@@ -1,0 +1,29 @@
+name: reports
+
+# Relance le benchmark et régénère les graphiques, puis les enregistre dans le dépôt.
+on:
+  workflow_dispatch:
+  push:
+    paths: ["src/**", "requirements.txt"]
+
+permissions:
+  contents: write
+
+jobs:
+  reports:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - run: python -m src.benchmark
+      - run: python -m src.figures
+      - name: Enregistrer les résultats
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add reports/
+          git diff --cached --quiet || git commit -m "Résultats et graphiques régénérés par la CI [skip ci]"
+          git push
